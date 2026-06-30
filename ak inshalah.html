@@ -1,0 +1,1247 @@
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#01262d">
+<title>Kabab Sara Restaurant</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --pri:#02535d;--pri-dk:#01404a;
+  --gold:#c89018;--gold-dk:#9a6e0e;
+  --bg:#01262d;--bg-card:#02353f;--bg-card2:#011f25;
+  --txt:#eef2f0;--txt-m:#7aa8b0;--bdr:rgba(200,144,24,0.22);
+}
+body,#app{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+#app{display:flex;flex-direction:column;min-height:100vh;}
+.hidden{display:none!important;}
+
+.header{background:var(--bg-card2);border-bottom:1.5px solid var(--bdr);padding:12px 16px;display:flex;align-items:center;gap:14px;justify-content:center;}
+.logo-area{position:relative;cursor:pointer;flex-shrink:0;}
+.logo-wrap{width:58px;height:58px;border-radius:12px;border:2px solid var(--gold);background:var(--pri);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;}
+.logo-edit-badge{position:absolute;bottom:-4px;right:-4px;background:var(--gold);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg-card2);}
+.logo-edit-badge i{font-size:10px;color:#01262d;}
+
+.cats{display:flex;overflow-x:auto;gap:7px;padding:10px 12px;background:var(--bg-card2);border-bottom:1px solid var(--bdr);scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.cats::-webkit-scrollbar{display:none;}
+.cat-btn{background:var(--bg-card);border:1.5px solid var(--bdr);color:var(--txt-m);border-radius:20px;padding:6px 16px;font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.cat-btn.active{background:var(--gold);border-color:var(--gold-dk);color:#01262d;font-weight:700;}
+
+.main-content{flex:1;}
+.fab-row{display:flex;justify-content:flex-end;padding:8px 14px 0;}
+.sec-title{font-size:16px;font-weight:700;color:var(--gold);padding:12px 14px 8px;border-bottom:1.5px solid var(--bdr);}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;padding:12px;}
+.item-card{background:var(--bg-card);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;position:relative;cursor:pointer;transition:border-color .15s;}
+.item-card.in-cart{border-color:var(--gold);}
+/* Badge showing quantity */
+.item-badge{position:absolute;top:7px;right:7px;background:var(--gold);color:#01262d;border-radius:50%;width:24px;height:24px;font-size:13px;font-weight:700;display:none;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+.item-card.in-cart .item-badge{display:flex;}
+.item-thumb{width:100%;aspect-ratio:4/3;background:var(--pri-dk);display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;overflow:hidden;}
+.item-thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.item-body{padding:8px 10px 10px;}
+.item-name{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:2px;line-height:1.35;}
+.item-desc{font-size:11px;color:var(--txt-m);margin-bottom:6px;line-height:1.35;}
+.item-footer{display:flex;align-items:center;justify-content:space-between;}
+.item-price{font-size:13px;font-weight:700;color:var(--gold);}
+.add-btn{background:var(--pri);border:none;border-radius:8px;color:#fff;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;line-height:1;flex-shrink:0;}
+
+.cart-bar{background:var(--bg-card2);border-top:2px solid var(--gold);padding:9px 14px;}
+.cart-bar-in{display:flex;align-items:center;gap:10px;max-width:600px;margin:0 auto;}
+.cart-ic{position:relative;cursor:pointer;}
+.cart-ic i{font-size:26px;color:var(--gold);}
+.cart-bdg{position:absolute;top:-6px;right:-6px;background:var(--pri);color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.cart-sum{flex:1;font-size:13px;color:var(--txt-m);}
+.cart-sum span{color:var(--gold);font-weight:700;}
+.cart-open{background:var(--gold);color:#01262d;border:none;border-radius:10px;padding:8px 16px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;}
+
+.ov{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.75);}
+.modal{background:#011f25;border-radius:20px 20px 0 0;border:1.5px solid var(--bdr);width:100%;max-width:580px;display:flex;flex-direction:column;max-height:88vh;}
+.mhd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 12px;border-bottom:1px solid var(--bdr);flex-shrink:0;}
+.mttl{font-size:16px;font-weight:700;color:var(--gold);}
+.mcls{background:none;border:none;color:var(--txt-m);font-size:22px;cursor:pointer;}
+.mbdy{flex:1;overflow-y:auto;padding:6px 12px;}
+.crow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bdr);}
+.cname{flex:1;font-size:13px;font-weight:600;color:var(--txt);}
+.cprice{font-size:13px;color:var(--gold);min-width:56px;text-align:right;}
+.qc{display:flex;align-items:center;gap:5px;}
+.qbtn{background:var(--bg-card);border:1px solid var(--bdr);color:var(--txt);border-radius:6px;width:26px;height:26px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qnum{font-size:13px;font-weight:700;min-width:20px;text-align:center;}
+.delbtn{background:none;border:none;color:#d05050;font-size:17px;cursor:pointer;}
+.mft{padding:10px 14px 14px;border-top:1.5px solid var(--bdr);flex-shrink:0;}
+.trow{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.tlbl{font-size:14px;color:var(--txt-m);}
+.tval{font-size:20px;font-weight:700;color:var(--gold);}
+.fbtns{display:flex;gap:8px;}
+.printbtn{flex:1;background:var(--pri);color:#fff;border:none;border-radius:10px;padding:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.qrbtn{flex:1;background:var(--bg-card);color:var(--gold);border:1.5px solid var(--bdr);border-radius:10px;padding:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.empty-cart{text-align:center;color:var(--txt-m);padding:28px 0;font-size:14px;}
+
+.qrpnl{padding:12px;display:none;background:var(--bg-card);border-radius:10px;margin:6px 0;}
+.qrpnl p{color:var(--txt-m);font-size:13px;margin-bottom:8px;text-align:center;}
+.qr-row{display:flex;gap:8px;}
+.qr-row input{flex:1;background:#01262d;border:1.5px solid var(--bdr);border-radius:8px;color:var(--txt);padding:8px 10px;font-family:inherit;font-size:13px;}
+.qr-row button{background:var(--pri);color:#fff;border:none;border-radius:8px;padding:8px 12px;font-family:inherit;font-size:13px;cursor:pointer;font-weight:700;}
+.scan-btns{display:flex;gap:7px;margin-top:8px;}
+.scan-btn{flex:1;background:#01262d;border:1.5px dashed var(--bdr);color:var(--txt-m);border-radius:8px;padding:9px 6px;font-family:inherit;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.scan-btn.solid{border-style:solid;}
+.qr-viewfinder{display:none;margin-top:10px;border-radius:10px;overflow:hidden;position:relative;background:#000;}
+.qr-viewfinder video{width:100%;display:block;}
+.qr-viewfinder canvas{display:none;}
+.qr-frame{position:absolute;left:15%;right:15%;top:10%;bottom:10%;border:2px solid var(--gold);border-radius:8px;pointer-events:none;}
+.qr-line{position:absolute;left:15%;right:15%;height:2px;background:var(--gold);animation:scanline 2s linear infinite;top:15%;}
+@keyframes scanline{0%{top:12%;}50%{top:78%;}100%{top:12%;}}
+.scan-close{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.65);border:none;border-radius:6px;color:#fff;padding:4px 9px;cursor:pointer;font-size:12px;}
+.qrmsg{margin-top:8px;padding:7px 10px;border-radius:7px;font-size:13px;font-weight:700;display:none;text-align:center;}
+.qrmsg.ok{background:#013d2a;color:#4ecb71;}
+.qrmsg.err{background:#3d0101;color:#e06060;}
+.disc-row{margin-top:6px;padding:7px 10px;border-radius:8px;background:#01404a;border:1px solid var(--gold);font-size:13px;color:var(--gold);display:none;justify-content:space-between;align-items:center;}
+.scan-status{font-size:12px;color:var(--txt-m);text-align:center;padding:5px 0;display:none;}
+
+.adm-modal{background:#011f25;border-radius:20px 20px 0 0;border:1.5px solid var(--bdr);width:100%;max-width:580px;max-height:90vh;display:flex;flex-direction:column;}
+.adm-tabs{display:flex;border-bottom:1px solid var(--bdr);overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.adm-tabs::-webkit-scrollbar{display:none;}
+.atab{flex:none;padding:11px 13px;font-family:inherit;font-size:12px;font-weight:700;background:none;border:none;cursor:pointer;color:var(--txt-m);border-bottom:3px solid transparent;white-space:nowrap;}
+.atab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.atab.has-changes{color:var(--gold);animation:pulse-tab 1.5s ease-in-out infinite;}
+@keyframes pulse-tab{0%,100%{opacity:1;}50%{opacity:.5;}}
+
+.adm-body{flex:1;overflow-y:auto;padding:12px;}
+.asec{display:none;}
+.asec.active{display:block;}
+.aform{background:var(--bg-card);border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:12px;}
+.aform label{display:block;font-size:12px;color:var(--txt-m);margin-bottom:3px;margin-top:9px;}
+.aform label:first-child{margin-top:0;}
+.aform input,.aform select,.aform textarea{width:100%;background:#01262d;border:1.5px solid var(--bdr);border-radius:8px;color:var(--txt);padding:7px 9px;font-family:inherit;font-size:13px;}
+.aform textarea{min-height:54px;resize:vertical;}
+.img-upload-area{width:100%;aspect-ratio:16/7;background:#01262d;border:1.5px dashed var(--bdr);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:6px;margin-top:4px;overflow:hidden;position:relative;}
+.img-upload-area i{font-size:22px;color:var(--txt-m);z-index:1;}
+.img-upload-area .upload-hint{color:var(--txt-m);font-size:12px;z-index:1;}
+.img-upload-area img.prev{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.img-upload-area.has-img i,.img-upload-area.has-img .upload-hint{display:none;}
+.aformbtn{width:100%;margin-top:10px;background:var(--pri);color:#fff;border:none;border-radius:8px;padding:9px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;}
+.mrow{background:var(--bg-card);border:1px solid var(--bdr);border-radius:8px;padding:9px 11px;display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap;}
+.mrow-thumb{width:44px;height:44px;border-radius:8px;background:var(--pri-dk);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;flex-shrink:0;}
+.mrow-thumb img{width:100%;height:100%;object-fit:cover;}
+.mrow-info{flex:1;min-width:0;}
+.mrow-name{font-size:13px;font-weight:600;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mrow-sub{font-size:11px;color:var(--txt-m);}
+.mrow-btns{display:flex;gap:5px;flex-shrink:0;}
+.delrow{background:none;border:1px solid #d0505044;color:#d05050;border-radius:6px;padding:3px 8px;font-family:inherit;font-size:11px;cursor:pointer;}
+.editrow{background:none;border:1px solid var(--bdr);color:var(--txt-m);border-radius:6px;padding:3px 8px;font-family:inherit;font-size:11px;cursor:pointer;}
+.passscr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px 18px;}
+.passscr h3{font-size:16px;color:var(--gold);}
+.passscr input{background:var(--bg-card);border:1.5px solid var(--bdr);border-radius:8px;color:var(--txt);padding:9px 14px;font-family:inherit;font-size:16px;text-align:center;width:190px;}
+.passscr button{background:var(--pri);color:#fff;border:none;border-radius:10px;padding:9px 28px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;}
+.perr{color:#e06060;font-size:12px;}
+.adm-fab{background:var(--bg-card);border:1.5px solid var(--bdr);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.adm-fab i{font-size:18px;color:var(--txt-m);}
+.sec-lbl{font-size:11px;color:var(--gold);font-weight:700;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.5px;}
+/* Edit modal */
+.edit-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px;}
+.edit-box{background:#011f25;border:1.5px solid var(--bdr);border-radius:16px;width:100%;max-width:420px;padding:20px;max-height:90vh;overflow-y:auto;}
+.edit-box h3{font-size:15px;color:var(--gold);margin-bottom:14px;}
+.edit-box label{display:block;font-size:12px;color:var(--txt-m);margin-bottom:3px;margin-top:9px;}
+.edit-box label:first-of-type{margin-top:0;}
+.edit-box input,.edit-box select,.edit-box textarea{width:100%;background:#01262d;border:1.5px solid var(--bdr);border-radius:8px;color:var(--txt);padding:7px 9px;font-family:inherit;font-size:13px;}
+.edit-box textarea{min-height:54px;resize:vertical;}
+.edit-btns{display:flex;gap:8px;margin-top:14px;}
+.edit-save{flex:1;background:var(--gold);color:#01262d;border:none;border-radius:8px;padding:9px;font-family:inherit;font-weight:700;cursor:pointer;}
+.edit-cancel{flex:1;background:var(--bg-card);color:var(--txt-m);border:1px solid var(--bdr);border-radius:8px;padding:9px;font-family:inherit;cursor:pointer;}
+
+@media(max-width:480px){
+  .items-grid{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px;}
+  .item-desc{display:none;}
+  .modal,.adm-modal{max-height:92vh;}
+  .fbtns{gap:6px;}
+  .printbtn,.qrbtn{font-size:12px;padding:9px 6px;}
+}
+@media(max-width:360px){
+  .items-grid{grid-template-columns:repeat(2,1fr);gap:6px;padding:6px;}
+  .item-body{padding:6px 8px 8px;}
+}
+</style>
+<script id="ks-data" type="application/json">{"cats":[{"id":1,"name":"Kebab with rice"},{"id":2,"name":"Kebab with bread"},{"id":3,"name":"Family trays"},{"id":4,"name":"Stew"},{"id":5,"name":"Soup & Ash"},{"id":6,"name":"Beverages"}],"items":[{"id":1,"cid":1,"name":"Koofteh with rice","price":50,"desc":"Fresh minced meat kebab with saffron rice","emoji":"🍢","img":null},{"id":2,"cid":1,"name":"Vaziri kebab","price":45,"desc":"Grilled lamb kebab","emoji":"🥩","img":null},{"id":3,"cid":1,"name":"Mixed kebab (1 person)","price":50,"desc":"Assorted kebab with saffron rice","emoji":"🍽","img":null},{"id":4,"cid":1,"name":"Mixed kebab (2 persons)","price":99,"desc":"8 skewers, samosa, saffron rice","emoji":"🎊","img":null},{"id":5,"cid":1,"name":"Darbar (2 persons)","price":85,"desc":"Chicken & koofteh kebab with rice","emoji":"🍗","img":null},{"id":6,"cid":1,"name":"Darbar (1 person)","price":48,"desc":"Grilled chicken kebab with rice","emoji":"🍗","img":null},{"id":7,"cid":1,"name":"Mixed chicken with rice","price":50,"desc":"Assorted grilled chicken with saffron rice","emoji":"🥗","img":null},{"id":8,"cid":1,"name":"Mixed meat with rice","price":55,"desc":"Assorted grilled meat with saffron rice","emoji":"🥩","img":null},{"id":9,"cid":2,"name":"Kebab with bread","price":35,"desc":"Grilled kebab with fresh bread","emoji":"🫓","img":null},{"id":10,"cid":2,"name":"Koofteh with bread","price":30,"desc":"Minced meat kebab with bread","emoji":"🥙","img":null},{"id":11,"cid":3,"name":"Large family tray","price":180,"desc":"4 persons - mixed kebab & chicken","emoji":"🍱","img":null},{"id":12,"cid":3,"name":"Medium family tray","price":120,"desc":"3 persons - mixed kebab & chicken","emoji":"🍱","img":null},{"id":13,"cid":4,"name":"Meat stew","price":40,"desc":"Fresh lamb stew with vegetables","emoji":"🍲","img":null},{"id":14,"cid":4,"name":"Chicken stew","price":35,"desc":"Fresh chicken stew","emoji":"🥘","img":null},{"id":15,"cid":5,"name":"Iranian Bajeh","price":25,"desc":"Traditional Iranian legume soup","emoji":"🍲","img":null},{"id":16,"cid":5,"name":"Ash Reshteh","price":28,"desc":"Iranian noodle soup","emoji":"🍜","img":null},{"id":17,"cid":6,"name":"Fresh orange juice","price":15,"desc":"Freshly squeezed","emoji":"🍊","img":null},{"id":18,"cid":6,"name":"Mineral water","price":5,"desc":"","emoji":"💧","img":null},{"id":19,"cid":6,"name":"Iranian saffron tea","price":8,"desc":"Traditional saffron tea","emoji":"☕","img":null}],"discounts":[{"code":"KSMQZZN3BD|22|PCT","type":"percent","value":22,"desc":"Batch"}],"batches":[{"id":1782784130953,"type":"percent","value":22,"labelText":"","size":240,"count":1,"discLabel":"22% off","createdAt":"6/30/2026, 4:48:50 AM","codes":[{"serial":"KSMQZZN3BD","qrText":"KSMQZZN3BD|22|PCT","value":22,"type":"percent","discLabel":"22% off","labelText":"","size":240}]}],"nxItem":200,"nxCat":100,"logo":null,"images":{}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="logo-area" onclick="document.getElementById('logo-input').click()">
+      <div class="logo-wrap" id="logo-wrap">
+        <svg viewBox="0 0 44 44" fill="none"><rect width="44" height="44" rx="9" fill="#02535d"></rect><text x="22" y="31" text-anchor="middle" font-size="22" fill="#c89018" font-family="serif" font-weight="bold">K</text></svg>
+      </div>
+      <div class="logo-edit-badge"><i class="ti ti-camera"></i></div>
+      <input type="file" id="logo-input" accept="image/*" style="display:none" onchange="changeLogo(event)">
+    </div>
+    <div>
+      <div style="font-size:19px;font-weight:700;">Kabab Sara Restaurant</div>
+      <div style="font-size:12px;color:var(--gold);margin-top:2px;">Authentic Iranian Cuisine</div>
+    </div>
+  </div>
+
+  <div class="cats" id="cats"><button class="cat-btn active" onclick="selCatFn(1)">Kebab with rice</button><button class="cat-btn" onclick="selCatFn(2)">Kebab with bread</button><button class="cat-btn" onclick="selCatFn(3)">Family trays</button><button class="cat-btn" onclick="selCatFn(4)">Stew</button><button class="cat-btn" onclick="selCatFn(5)">Soup &amp; Ash</button><button class="cat-btn" onclick="selCatFn(6)">Beverages</button></div>
+
+  <div class="main-content">
+    <div class="fab-row">
+      <button class="adm-fab" onclick="openAdmin()"><i class="ti ti-settings"></i></button>
+    </div>
+    <div class="sec-title" id="sec-title">Kebab with rice</div>
+    <div class="items-grid" id="items-grid"><div class="item-card" id="icard-1"><div class="item-badge" id="ibadge-1">0</div><div class="item-thumb"><span>🍢</span></div><div class="item-body"><div class="item-name">Koofteh with rice</div><div class="item-desc">Fresh minced meat kebab with saffron rice</div><div class="item-footer"><span class="item-price">50 QR</span><button class="add-btn" onclick="addToCart(1,event)">+</button></div></div></div><div class="item-card" id="icard-2"><div class="item-badge" id="ibadge-2">0</div><div class="item-thumb"><span>🥩</span></div><div class="item-body"><div class="item-name">Vaziri kebab</div><div class="item-desc">Grilled lamb kebab</div><div class="item-footer"><span class="item-price">45 QR</span><button class="add-btn" onclick="addToCart(2,event)">+</button></div></div></div><div class="item-card" id="icard-3"><div class="item-badge" id="ibadge-3">0</div><div class="item-thumb"><span>🍽</span></div><div class="item-body"><div class="item-name">Mixed kebab (1 person)</div><div class="item-desc">Assorted kebab with saffron rice</div><div class="item-footer"><span class="item-price">50 QR</span><button class="add-btn" onclick="addToCart(3,event)">+</button></div></div></div><div class="item-card" id="icard-4"><div class="item-badge" id="ibadge-4">0</div><div class="item-thumb"><span>🎊</span></div><div class="item-body"><div class="item-name">Mixed kebab (2 persons)</div><div class="item-desc">8 skewers, samosa, saffron rice</div><div class="item-footer"><span class="item-price">99 QR</span><button class="add-btn" onclick="addToCart(4,event)">+</button></div></div></div><div class="item-card" id="icard-5"><div class="item-badge" id="ibadge-5">0</div><div class="item-thumb"><span>🍗</span></div><div class="item-body"><div class="item-name">Darbar (2 persons)</div><div class="item-desc">Chicken &amp; koofteh kebab with rice</div><div class="item-footer"><span class="item-price">85 QR</span><button class="add-btn" onclick="addToCart(5,event)">+</button></div></div></div><div class="item-card" id="icard-6"><div class="item-badge" id="ibadge-6">0</div><div class="item-thumb"><span>🍗</span></div><div class="item-body"><div class="item-name">Darbar (1 person)</div><div class="item-desc">Grilled chicken kebab with rice</div><div class="item-footer"><span class="item-price">48 QR</span><button class="add-btn" onclick="addToCart(6,event)">+</button></div></div></div><div class="item-card" id="icard-7"><div class="item-badge" id="ibadge-7">0</div><div class="item-thumb"><span>🥗</span></div><div class="item-body"><div class="item-name">Mixed chicken with rice</div><div class="item-desc">Assorted grilled chicken with saffron rice</div><div class="item-footer"><span class="item-price">50 QR</span><button class="add-btn" onclick="addToCart(7,event)">+</button></div></div></div><div class="item-card" id="icard-8"><div class="item-badge" id="ibadge-8">0</div><div class="item-thumb"><span>🥩</span></div><div class="item-body"><div class="item-name">Mixed meat with rice</div><div class="item-desc">Assorted grilled meat with saffron rice</div><div class="item-footer"><span class="item-price">55 QR</span><button class="add-btn" onclick="addToCart(8,event)">+</button></div></div></div></div>
+  </div>
+
+  <div class="cart-bar">
+    <div class="cart-bar-in">
+      <div class="cart-ic" onclick="openCart()">
+        <i class="ti ti-shopping-cart"></i>
+        <div class="cart-bdg" id="cart-bdg">0</div>
+      </div>
+      <div class="cart-sum" id="cart-sum">Cart is empty</div>
+      <button class="cart-open" onclick="openCart()">View order</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Modal -->
+<div class="ov hidden" id="cart-modal" onclick="outsideCart(event)">
+  <div class="modal">
+    <div class="mhd">
+      <span class="mttl">Your order</span>
+      <button class="mcls" onclick="closeCart()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="mbdy" id="cart-body"></div>
+    <div class="mft">
+      <div class="trow">
+        <span class="tlbl">Total</span>
+        <span class="tval" id="cart-total-wrap">0 QR</span>
+      </div>
+      <div class="qrpnl" id="qrpnl">
+        <p>Enter discount code or scan QR</p>
+        <div class="qr-row">
+          <input type="text" id="oc-input" placeholder="Discount code" autocomplete="off">
+          <button onclick="applyCode()">Apply</button>
+        </div>
+        <div class="scan-btns">
+          <button class="scan-btn" onclick="startCameraScan()"><i class="ti ti-camera"></i> Camera</button>
+          <button class="scan-btn solid" onclick="pickFromGallery()"><i class="ti ti-photo"></i> Gallery</button>
+        </div>
+        <input type="file" id="qr-camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleQRFile(event)">
+        <input type="file" id="qr-gallery-input" accept="image/*" style="display:none" onchange="handleQRFile(event)">
+        <div class="qr-viewfinder" id="qr-viewfinder">
+          <video id="qr-video" playsinline="" muted=""></video>
+          <canvas id="qr-canvas"></canvas>
+          <div class="qr-frame"></div>
+          <div class="qr-line"></div>
+          <button class="scan-close" onclick="stopScan()">✕ Close</button>
+        </div>
+        <div class="scan-status" id="scan-status"></div>
+        <div class="qrmsg" id="qrmsg"></div>
+        <div class="disc-row" id="disc-row">
+          <span id="disc-label"></span>
+          <button onclick="removeDiscount()" style="background:none;border:none;color:#e06060;cursor:pointer;font-size:16px;">✕</button>
+        </div>
+      </div>
+      <div class="fbtns">
+        <button class="printbtn" onclick="printReceipt()"><i class="ti ti-printer"></i> Print receipt</button>
+        <button class="qrbtn" onclick="toggleQr()"><i class="ti ti-discount-2"></i> Discount</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Modal -->
+<div class="ov" id="adm-modal" onclick="outsideAdmin(event)">
+  <div class="adm-modal">
+    <div class="mhd">
+      <span class="mttl">Menu management</span>
+      <button class="mcls" onclick="closeAdmin()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="passscr" class="passscr" style="display: none;">
+      <i class="ti ti-lock" style="font-size:34px;color:var(--gold);"></i>
+      <h3>Enter password</h3>
+      <input type="password" id="pass-in" placeholder="••••" onkeydown="if(event.key==='Enter')checkPass()">
+      <button onclick="checkPass()">Login</button>
+      <span class="perr hidden" id="perr">Wrong password</span>
+    </div>
+    <div id="adm-cnt" class="" style="flex-direction: column; flex: 1 1 0%; overflow: hidden; display: flex;">
+      <div class="adm-tabs">
+        <button class="atab" onclick="switchTab('items')">Items</button>
+        <button class="atab" onclick="switchTab('cats')">Categories</button>
+        <button class="atab" onclick="switchTab('codes')">Discounts</button>
+        <button class="atab" onclick="switchTab('qrgen')">QR Print</button>
+        <button class="atab has-changes active" id="tab-btn-sync" onclick="switchTab('sync')">💾 ذخیره</button>
+      </div>
+      <div class="adm-body">
+
+        <div class="asec" id="tab-items">
+          <div class="aform">
+            <label>Image</label>
+            <div class="img-upload-area" id="img-upload-area" onclick="document.getElementById('item-img-input').click()">
+              <i class="ti ti-photo"></i><span class="upload-hint">Tap to upload</span>
+              <input type="file" id="item-img-input" accept="image/*" style="display:none" onchange="previewItemImg(event)">
+            </div>
+            <label>Name</label><input type="text" id="ni-name" placeholder="e.g. Mixed kebab">
+            <label>Category</label><select id="ni-cat"><option value="1">Kebab with rice</option><option value="2">Kebab with bread</option><option value="3">Family trays</option><option value="4">Stew</option><option value="5">Soup &amp; Ash</option><option value="6">Beverages</option></select>
+            <label>Price (QR)</label><input type="number" id="ni-price" placeholder="50" min="0">
+            <label>Description</label><textarea id="ni-desc" placeholder="Optional..."></textarea>
+            <label>Emoji (if no image)</label><input type="text" id="ni-emoji" placeholder="🍢" maxlength="4">
+            <button class="aformbtn" onclick="addItem()"><i class="ti ti-plus"></i> Add item</button>
+          </div>
+          <div id="adm-items"><div class="mrow"><div class="mrow-thumb"><span>🍢</span></div><div class="mrow-info"><div class="mrow-name">Koofteh with rice</div><div class="mrow-sub">Kebab with rice · 50 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(1)">Edit</button><button class="delrow" onclick="delIt(1)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🥩</span></div><div class="mrow-info"><div class="mrow-name">Vaziri kebab</div><div class="mrow-sub">Kebab with rice · 45 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(2)">Edit</button><button class="delrow" onclick="delIt(2)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🍽</span></div><div class="mrow-info"><div class="mrow-name">Mixed kebab (1 person)</div><div class="mrow-sub">Kebab with rice · 50 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(3)">Edit</button><button class="delrow" onclick="delIt(3)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🎊</span></div><div class="mrow-info"><div class="mrow-name">Mixed kebab (2 persons)</div><div class="mrow-sub">Kebab with rice · 99 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(4)">Edit</button><button class="delrow" onclick="delIt(4)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🍗</span></div><div class="mrow-info"><div class="mrow-name">Darbar (2 persons)</div><div class="mrow-sub">Kebab with rice · 85 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(5)">Edit</button><button class="delrow" onclick="delIt(5)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🍗</span></div><div class="mrow-info"><div class="mrow-name">Darbar (1 person)</div><div class="mrow-sub">Kebab with rice · 48 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(6)">Edit</button><button class="delrow" onclick="delIt(6)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🥗</span></div><div class="mrow-info"><div class="mrow-name">Mixed chicken with rice</div><div class="mrow-sub">Kebab with rice · 50 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(7)">Edit</button><button class="delrow" onclick="delIt(7)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🥩</span></div><div class="mrow-info"><div class="mrow-name">Mixed meat with rice</div><div class="mrow-sub">Kebab with rice · 55 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(8)">Edit</button><button class="delrow" onclick="delIt(8)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🫓</span></div><div class="mrow-info"><div class="mrow-name">Kebab with bread</div><div class="mrow-sub">Kebab with bread · 35 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(9)">Edit</button><button class="delrow" onclick="delIt(9)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🥙</span></div><div class="mrow-info"><div class="mrow-name">Koofteh with bread</div><div class="mrow-sub">Kebab with bread · 30 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(10)">Edit</button><button class="delrow" onclick="delIt(10)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🍱</span></div><div class="mrow-info"><div class="mrow-name">Large family tray</div><div class="mrow-sub">Family trays · 180 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(11)">Edit</button><button class="delrow" onclick="delIt(11)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🍱</span></div><div class="mrow-info"><div class="mrow-name">Medium family tray</div><div class="mrow-sub">Family trays · 120 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(12)">Edit</button><button class="delrow" onclick="delIt(12)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🍲</span></div><div class="mrow-info"><div class="mrow-name">Meat stew</div><div class="mrow-sub">Stew · 40 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(13)">Edit</button><button class="delrow" onclick="delIt(13)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🥘</span></div><div class="mrow-info"><div class="mrow-name">Chicken stew</div><div class="mrow-sub">Stew · 35 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(14)">Edit</button><button class="delrow" onclick="delIt(14)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🍲</span></div><div class="mrow-info"><div class="mrow-name">Iranian Bajeh</div><div class="mrow-sub">Soup &amp; Ash · 25 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(15)">Edit</button><button class="delrow" onclick="delIt(15)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🍜</span></div><div class="mrow-info"><div class="mrow-name">Ash Reshteh</div><div class="mrow-sub">Soup &amp; Ash · 28 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(16)">Edit</button><button class="delrow" onclick="delIt(16)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>🍊</span></div><div class="mrow-info"><div class="mrow-name">Fresh orange juice</div><div class="mrow-sub">Beverages · 15 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(17)">Edit</button><button class="delrow" onclick="delIt(17)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>💧</span></div><div class="mrow-info"><div class="mrow-name">Mineral water</div><div class="mrow-sub">Beverages · 5 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(18)">Edit</button><button class="delrow" onclick="delIt(18)">Del</button></div></div><div class="mrow"><div class="mrow-thumb"><span>☕</span></div><div class="mrow-info"><div class="mrow-name">Iranian saffron tea</div><div class="mrow-sub">Beverages · 8 QR</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditItem(19)">Edit</button><button class="delrow" onclick="delIt(19)">Del</button></div></div></div>
+        </div>
+
+        <div class="asec" id="tab-cats">
+          <div class="aform">
+            <label>Category name</label>
+            <input type="text" id="nc-name" placeholder="e.g. Kebab with rice">
+            <button class="aformbtn" onclick="addCat()"><i class="ti ti-plus"></i> Add</button>
+          </div>
+          <div id="adm-cats"><div class="mrow"><div class="mrow-info"><div class="mrow-name">Kebab with rice</div><div class="mrow-sub">8 items</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditCat(1)">Edit</button><button class="delrow" onclick="delCat(1)">Del</button></div></div><div class="mrow"><div class="mrow-info"><div class="mrow-name">Kebab with bread</div><div class="mrow-sub">2 items</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditCat(2)">Edit</button><button class="delrow" onclick="delCat(2)">Del</button></div></div><div class="mrow"><div class="mrow-info"><div class="mrow-name">Family trays</div><div class="mrow-sub">2 items</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditCat(3)">Edit</button><button class="delrow" onclick="delCat(3)">Del</button></div></div><div class="mrow"><div class="mrow-info"><div class="mrow-name">Stew</div><div class="mrow-sub">2 items</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditCat(4)">Edit</button><button class="delrow" onclick="delCat(4)">Del</button></div></div><div class="mrow"><div class="mrow-info"><div class="mrow-name">Soup &amp; Ash</div><div class="mrow-sub">2 items</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditCat(5)">Edit</button><button class="delrow" onclick="delCat(5)">Del</button></div></div><div class="mrow"><div class="mrow-info"><div class="mrow-name">Beverages</div><div class="mrow-sub">3 items</div></div><div class="mrow-btns"><button class="editrow" onclick="openEditCat(6)">Edit</button><button class="delrow" onclick="delCat(6)">Del</button></div></div></div>
+        </div>
+
+        <div class="asec" id="tab-codes">
+          <div class="aform">
+            <label>Code</label><input type="text" id="dc-code" placeholder="e.g. WELCOME10">
+            <label>Type</label>
+            <select id="dc-type"><option value="percent">Percentage (%)</option><option value="fixed">Fixed (QR)</option></select>
+            <label>Value</label><input type="number" id="dc-val" placeholder="10" min="0">
+            <label>Description</label><input type="text" id="dc-desc" placeholder="Optional">
+            <button class="aformbtn" onclick="addDiscount()"><i class="ti ti-plus"></i> Add code</button>
+          </div>
+          <div id="adm-codes"><div style="color:var(--txt-m);font-size:13px;padding:10px 0;">No codes yet.</div></div>
+        </div>
+
+        <div class="asec" id="tab-qrgen">
+          <div class="aform">
+            <div class="sec-lbl">Create new batch</div>
+            <label>Discount type</label>
+            <select id="qg-type"><option value="percent">Percentage (%)</option><option value="fixed">Fixed (QR)</option></select>
+            <label>Value</label><input type="number" id="qg-val" placeholder="e.g. 15" min="1">
+            <label>Label on card</label><input type="text" id="qg-label" placeholder="e.g. Special offer">
+            <label>Number of QR codes</label><input type="number" id="qg-count" value="10" min="1" max="500">
+            <label>Size</label>
+            <select id="qg-size">
+              <option value="120">Small (120px)</option>
+              <option value="180" selected="">Medium (180px)</option>
+              <option value="240">Large (240px)</option>
+              <option value="320">XL (320px)</option>
+            </select>
+            <button class="aformbtn" onclick="generateQRBatch()" style="background:var(--gold);color:#01262d;margin-top:14px;">
+              <i class="ti ti-qrcode"></i> Generate &amp; Save
+            </button>
+          </div>
+          <div class="sec-lbl">Saved batches</div>
+          <div id="batches-list"><div class="mrow"><div class="mrow-info"><div class="mrow-name">22% off</div><div class="mrow-sub">1 codes · 6/30/2026, 4:48:50 AM</div></div><div class="mrow-btns"><button style="background:var(--pri);color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;" onclick="showBatch(0)">View</button><button class="editrow" onclick="editBatch(0)">Edit%</button><button class="delrow" onclick="deleteBatch(0)">Del</button></div></div></div>
+          <div id="qrgen-preview" style="display: block; margin-top: 12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+              <span id="qrgen-info" style="font-size:12px;color:var(--txt-m);">1 codes · 22% off · 6/30/2026, 4:48:50 AM</span>
+              <button onclick="printQRBatch()" style="background:var(--pri);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;"><i class="ti ti-printer"></i> Print all</button>
+            </div>
+            <div id="qrgen-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;"><div style="background: rgb(255, 255, 255); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; border: 1px solid rgb(221, 221, 221);"><div id="qrc_0" title="KSMQZZN3BD|22|PCT"><canvas width="240" height="240" style="display: none;"></canvas><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA+VemSAAALg0lEQVR4AezdUXIbRxKEYSwPs3pa3f8cevNl7I0GRQctWECCqJnpmv4c0aQMJKqy/mIGFEYH/faf//7vL+edwV/BPzOzCuzHkiPmTMwd4Wvmnm8X/yCAQFsCAtx2dYwjcLkIsJ8CBBoTWDnAjdfGOgLvBAT4nYOvCLQkIMAt18Y0Au8EBPidg68ItCQgwC3X9rJpBU5CIArwn3/8uHQ+lbtKOSQ901qp7u3b90vVOcJ/0jPVpMxm1aVzRgFOi9EhgMC+BAR4X966IVBKQIBLcSrWgMCpLArwqdZpmNUICPBqGzfvqQgI8KnWaZjVCAjwahs376kIPBngU81uGATaExDg9is0wMoESgNcdQsorXPE4iq9VdZKWaQ3j5J6R/hPfKWa1H+lLvWW6koDnDalQwCBGgICHHMkRGA+AgI83044QiAmIMAxKkIE5iMgwPPthCMEYgICHKNaWWj2WQkI8Kyb4QuBgIAAB5BIEJiVgAA/uZnKixCVtZ4co0Se+k8vQpSYWqyIAC+2cOM+S2BuvQDPvR/uELhLQIDv4vEkAnMTEOC598MdAncJCPBdPJ5EYG4C2wZ47tm5Q6A9AQFuv0IDrExAgFfevtnbExDg9is0wMoEBHir7Qd1j7ihVNkzrZXe2AqQkfxCQIB/AeJfEehEQIA7bYtXBH4hIMC/APGvCHQiIMCdttXFK5+7ERDg3VBrhEA9AQGuZ6oiArsREODdUGuEQD0BAa5nquLKBHaevTTA6Qf2VbqdWV3bpZcXruIHX1IOR/RMvSW6Sv8PkD71dOK9WvOUwUBcGuCgHwkCCBQSEOBCmEohsDcBAd6buH4IFBKYKsCFcymFwBIEBHiJNRvyrAQE+KybNdcSBAR4iTUb8qwEBHiSzbKBwFcICPBXqHkNApMQiAKc3qSZVXcE6+QGT8orqTU0lXMm3ir7VddK/M+sSXlEAU6L0SGAwL4EBHhf3rr9CwEPfZ2AAH+dnVcicDgBAT58BQwg8HUCAvx1dl6JwOEEBPjwFTCwMoFXZxfgVwl6PQIHEhDgA+FrjcCrBAT4VYJej8CBBN7GDR7nx2UwSPYwdMlJaqWa9MZQZ1/De8Jj6Jz3n9fBofM7cLJvGgROTUCAT71ew52dgACffcPmOzUBAT71eg13dgIC3HPDXCNwJSDAVwy+INCTgAD33BvXCFwJCPAVgy8I9CTwllwSSEerrJX2THSJr1ST9BuapN7QJWd8YJ+cpFbia2iSWqlm1EtOWC+S7d1vmKrsmdS6akZjBwEEehLwV+iee+MagSsBAb5i8AWBngQEuOfeuF6TwM3UAnyDxAMI9CEgwH12xSkCNwQE+AaJBxDoQ0CA++yKUwRuCCwU4JvZPYBAewLTBvh6y+Tb90vF9+QW09BUbnPUqzopg0r/Sa10vqTWzJoj+Kdspw3wzAvlDYFZCAjwLJvgA4EvEBDgL0Dr9xKOz0pAgM+6WXMtQUCAl1izIc9KQIDPullzLUFAgJdY88pDnnt2AT73fk13cgK7Bzj9UDz9IDvRpT0rd530TPslMw5NUm/oqk4y49AkvlLNqJectF6iS3kltVJNMuNVkxakQwCB+Qjs/g48HwKOEOhL4H6A+87FOQJLEBDgJdZsyLMSEOCzbtZcSxAQ4CXWbMizEhDg323W4wg0ICDADZbEIgK/IyDAvyPjcQQaEHhLbplcb3wEv95m1nmTGVPNrDOmvip3mTJLdckMaa1El/QbmpRZ0jOtNfomxztwQmk1jXnbEBDgNqtiFIFbAgJ8y8QjCLQhIMBtVsUoArcEBPiWiUdWJtBsdgFutjB2EfhMQIA/0/BnBJoREOBmC2MXgc8EBPgzDX9GoBmBt+RmSDpTpS7xVa2p9J/USv0ntYYmqTd0VSfpNzRV/UadUW/vk9ywGprE15ih8ngHrqSpFgI7ExDgnYFrh0AlAQGupKkWAjsTEOAi4MogcAQBAT6Cup4IFBEQ4CKQyiBwBAEBPoK6nggUERDgIpArlzH7cQSiX6kzPqROTjJGUmdoklqpZtRLTvJBfKpJvCWehiaplWpGveQk9ZI6Q5MyS3SJr1QzvCWnsl5lreHdO3BKlA6BCQkI8IRLYQmBlIAAp6ToEPgXAkc/JMBHb0B/BF4gIMAvwPNSBI4mIMBHb0B/BF4gIMAvwPNSBI4mcGSAj55dfwTaExDg9is0wMoEol+pk9yQGZpxM+TRSWE/qjOeT2sNb8kZNfc8iaehSedMdKPe3ifxNTR7sh+9Rs/Kk3AdfZOT1LpqKgdQCwEE9iXgr9D78v7o5jsCJQQEuASjIggcQ0CAj+GuKwIlBAS4BKMiCBxDQICP4b5yV7MXEhDgQphKIbA3AQHem7h+CBQS2P1X6lw/fP72/fLoe+GMl+SD86F55Gk8P6uv1NuYMznJnEmdoUlqzawZbJMzZn10kjpDk/LwDpySokPgdQLlFQS4HKmCCOxHQID3Y60TAuUEBLgcqYII7EdAgPdjrRMC5QQaBbh8dgURaE9AgNuv0AArExDglbdv9vYEBLj9Cg2wMoHSX6mTgHx0U+Xj+XEb5dFJ+g3Nozofz3/0vvf9Q/vo++hbdf7840d8m+ye9/HcI98fz1d5f6bOR+/Zvg9uyUl8pzySfkPjHTglSofAhAQEeMKlsIRASkCAU1J0CExIQIAnXApLnwn48z0CAnyPjucQmJyAAE++IPYQuEdAgO/R8RwCkxMQ4MkXxN7KBB7PLsCPGVEgMC2B3X8nVkpi3DLZ+6TeEl1yKyfVJP2O0FT777zvlH86Y1rPO3BKig6BCQkI8IRLYQmBlMB5A5wSoEOgMQEBbrw81hEQYD8DCDQmIMCNl8c6AgJ8xp8BMy1DQICXWbVBz0ig9FfqpB/sz6rbe8Hph/opr8R/2rNSl/hKNZUsqnsmzKp7egdOidIhMCEBAZ5wKSy9QGCxlwrwYgs37rkICPC59mmaxQgI8GILN+65CAjwufZpmsUI/CPAi81uXATaExDg9is0wMoEBHjl7Zu9PYEowMkNk5k1lVuqnDP1lfZM6lXeZKqslXgfmkoWo97eJ2WWzhkFeO8hj+inJwIdCQhwx63xjMBPAgL8E4RvCHQkIMAdt8YzAj8JCPBPECt/M3tfAgLcd3ecI3ARYD8ECDQmIMCNl8c6AqUBTj+krtLNvL5kxtR/UivVpD2P0KUzVOnGjMmJL1V8+3555C3pNzSP6vz9/BA7CCDQk0DpO3BPBFwj0JeAAPfdHecI+K/QfgYQ6EzglXfgznPzjsApCAjwKdZoiFUJCPCqmzf3KQgI8CnWaIhVCQjw1zbvVQhMQUCAN1pDcnvn79s0D27wJLWGJhll6JKzd63RL/GVaka9ziedU4A7b5n35QkI8PI/AgB0JiDAnbd3jHddJyIgwBMtgxUEniUgwM8So0dgIgICPNEyWEHgWQIC/Cwx+pUJTDe7AE+3EoYQyAkIcM6KEoHpCAjwkytJb08luidbl8gTX9WaEuMHFkl5JLen0jHSngKcEqVDYEICOwZ4wulZQqA5AQFuvkD21yYgwGvv3/TNCQhw8wWyvzYBAd5l/5ogsA0BAd6Gq6oI7EJAgHfBrAkC2xAoDXDyQXalZhsk96tW+k9rpR/q33f+/mza813d92sy5xHTJb6e0ZQG+Agges5OgL8tCQjwlnTVRmBjAgK8MWDlEdiSgABvSVdtBDYmIMAbA1Z+ZQLbzy7A2zPWAYHNCAjwZmgVRmB7AgK8PWMdENiMgABvhlZhBLYnEAU4vQlUqnvwP/x6plclxrRvZc9nbuY80h7hP2WReEtrJbpHrD6eT2oNTaX/pNZVMxo7CCDQk0D0DtxzNK4ROD8BAT7/jk14YgICPONyeUIgJCDAISgyBGYkIMAzboUnBEICAhyCIkNgRgICPONWVvZk9qcICPBTuIgRmIvA/wEAAP//U57jcQAAAAZJREFUAwA7f1GF8JcgGQAAAABJRU5ErkJggg==" style="display: block;"></div><div style="font-size: 10px; font-weight: 700; color: rgb(1, 38, 45); font-family: monospace; text-align: center; margin-top: 3px;">22% off</div><div style="font-size: 9px; color: rgb(136, 136, 136); text-align: center;">Kabab Sara</div><div style="display: flex; gap: 5px; margin-top: 5px; width: 100%;"><button style="flex: 1 1 0%; background: rgb(1, 64, 74); color: rgb(255, 255, 255); border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; border-radius: 6px; padding: 5px 3px; font-size: 10px; cursor: pointer; font-weight: 700;">↓ PNG</button><button style="flex: 1 1 0%; background: rgb(200, 144, 24); color: rgb(1, 38, 45); border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; border-radius: 6px; padding: 5px 3px; font-size: 10px; cursor: pointer; font-weight: 700;">Print</button></div></div></div>
+          </div>
+        </div>
+
+        <div class="asec active" id="tab-sync">
+          <div class="aform" style="border-color:var(--gold);background:#01404a22;">
+            <div class="sec-lbl" style="color:var(--gold);font-size:14px;">💾 ذخیره تغییرات</div>
+            <p style="font-size:12px;color:var(--txt-m);margin-bottom:12px;line-height:1.7;">
+              بعد از هر تغییر (اضافه کردن، ادیت، حذف آیتم) این دکمه رو بزن.<br>
+              فایل آپدیت‌شده دانلود میشه — <strong style="color:var(--gold);">جایگزین فایل قبلی کن.</strong>
+            </p>
+            <div id="save-status" style="display: block; background: rgb(61, 42, 0); color: var(--gold); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 10px;">⚠ تغییرات ذخیره‌نشده دارید — دکمه زیر را بزنید</div>
+            <button class="aformbtn" id="save-main-btn" onclick="saveToFile()" style="background:var(--gold);color:#01262d;font-size:15px;padding:14px;border-radius:10px;">
+              <i class="ti ti-device-floppy"></i> دانلود فایل آپدیت‌شده
+            </button>
+          </div>
+          <div class="aform">
+            <div class="sec-lbl">Export data (JSON)</div>
+            <p style="font-size:12px;color:var(--txt-m);margin-bottom:10px;line-height:1.5;">Export menu data to import on another device.</p>
+            <button class="aformbtn" onclick="exportData()" style="background:var(--pri);color:#fff;"><i class="ti ti-download"></i> Export (.json)</button>
+          </div>
+          <div class="aform">
+            <div class="sec-lbl">Import data</div>
+            <label>Select export file (.json)</label>
+            <input type="file" id="sync-file-input" accept=".json" onchange="importData(event)" style="color:var(--txt);">
+            <div id="sync-msg" style="display:none;margin-top:8px;padding:8px;border-radius:7px;font-size:13px;"></div>
+          </div>
+          <div class="aform" style="border-color:#d0505044;">
+            <div class="sec-lbl" style="color:#d05050;">Danger zone</div>
+            <button class="aformbtn" onclick="resetAll()" style="background:#d0505033;color:#e06060;border:1px solid #d0505044;"><i class="ti ti-trash"></i> Reset to defaults</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Item Modal -->
+<div class="edit-overlay hidden" id="edit-item-modal">
+  <div class="edit-box">
+    <h3>Edit item</h3>
+    <div class="img-upload-area" id="edit-img-area" onclick="document.getElementById('edit-img-input').click()" style="margin-bottom:8px;">
+      <i class="ti ti-photo"></i><span class="upload-hint">Tap to change image</span>
+      <input type="file" id="edit-img-input" accept="image/*" style="display:none" onchange="editPreviewImg(event)">
+    </div>
+    <label>Name</label><input type="text" id="edit-name">
+    <label>Category</label><select id="edit-cat"><option value="1">Kebab with rice</option><option value="2">Kebab with bread</option><option value="3">Family trays</option><option value="4">Stew</option><option value="5">Soup &amp; Ash</option><option value="6">Beverages</option></select>
+    <label>Price (QR)</label><input type="number" id="edit-price" min="0">
+    <label>Description</label><textarea id="edit-desc"></textarea>
+    <label>Emoji</label><input type="text" id="edit-emoji" maxlength="4">
+    <div class="edit-btns">
+      <button class="edit-save" onclick="saveItemEdit()">Save</button>
+      <button class="edit-cancel" onclick="closeEditItem()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="edit-overlay hidden" id="edit-cat-modal">
+  <div class="edit-box">
+    <h3>Edit category</h3>
+    <label>Category name</label><input type="text" id="edit-cat-name">
+    <div class="edit-btns">
+      <button class="edit-save" onclick="saveCatEdit()">Save</button>
+      <button class="edit-cancel" onclick="document.getElementById('edit-cat-modal').classList.add('hidden')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const PASS='1234';
+let cats,items,discounts=[],batches=[],cart={},selCat=1,nxItem=200,nxCat=100;
+let activeDiscount=null,pendingImg=null,scanStream=null,scanAnim=null;
+let _batchCodes=[],_activeBatchIdx=-1;
+let _editItemId=null,_editItemImg=null,_editCatId=null;
+
+const DEF_CATS=[
+  {id:1,name:'Kebab with rice'},{id:2,name:'Kebab with bread'},
+  {id:3,name:'Family trays'},{id:4,name:'Stew'},
+  {id:5,name:'Soup & Ash'},{id:6,name:'Beverages'},
+];
+const DEF_ITEMS=[
+  {id:1,cid:1,name:'Koofteh with rice',price:50,desc:'Fresh minced meat kebab with saffron rice',emoji:'🍢',img:null},
+  {id:2,cid:1,name:'Vaziri kebab',price:45,desc:'Grilled lamb kebab',emoji:'🥩',img:null},
+  {id:3,cid:1,name:'Mixed kebab (1 person)',price:50,desc:'Assorted kebab with saffron rice',emoji:'🍽',img:null},
+  {id:4,cid:1,name:'Mixed kebab (2 persons)',price:99,desc:'8 skewers, samosa, saffron rice',emoji:'🎊',img:null},
+  {id:5,cid:1,name:'Darbar (2 persons)',price:85,desc:'Chicken & koofteh kebab with rice',emoji:'🍗',img:null},
+  {id:6,cid:1,name:'Darbar (1 person)',price:48,desc:'Grilled chicken kebab with rice',emoji:'🍗',img:null},
+  {id:7,cid:1,name:'Mixed chicken with rice',price:50,desc:'Assorted grilled chicken with saffron rice',emoji:'🥗',img:null},
+  {id:8,cid:1,name:'Mixed meat with rice',price:55,desc:'Assorted grilled meat with saffron rice',emoji:'🥩',img:null},
+  {id:9,cid:2,name:'Kebab with bread',price:35,desc:'Grilled kebab with fresh bread',emoji:'🫓',img:null},
+  {id:10,cid:2,name:'Koofteh with bread',price:30,desc:'Minced meat kebab with bread',emoji:'🥙',img:null},
+  {id:11,cid:3,name:'Large family tray',price:180,desc:'4 persons - mixed kebab & chicken',emoji:'🍱',img:null},
+  {id:12,cid:3,name:'Medium family tray',price:120,desc:'3 persons - mixed kebab & chicken',emoji:'🍱',img:null},
+  {id:13,cid:4,name:'Meat stew',price:40,desc:'Fresh lamb stew with vegetables',emoji:'🍲',img:null},
+  {id:14,cid:4,name:'Chicken stew',price:35,desc:'Fresh chicken stew',emoji:'🥘',img:null},
+  {id:15,cid:5,name:'Iranian Bajeh',price:25,desc:'Traditional Iranian legume soup',emoji:'🍲',img:null},
+  {id:16,cid:5,name:'Ash Reshteh',price:28,desc:'Iranian noodle soup',emoji:'🍜',img:null},
+  {id:17,cid:6,name:'Fresh orange juice',price:15,desc:'Freshly squeezed',emoji:'🍊',img:null},
+  {id:18,cid:6,name:'Mineral water',price:5,desc:'',emoji:'💧',img:null},
+  {id:19,cid:6,name:'Iranian saffron tea',price:8,desc:'Traditional saffron tea',emoji:'☕',img:null},
+];
+
+// ── STORAGE ───────────────────────────────────────────────────────
+// داده‌ها داخل <script id="ks-data"> ذخیره میشن
+// saveData: داده رو در حافظه و DOM نگه میداره + دکمه save نشون میده
+// saveToFile: فایل HTML با داده embed شده دانلود میکنه
+
+function _getPayload(){
+  var logo=document.getElementById('logo-wrap').querySelector('img');
+  var payload={
+    cats:cats,
+    items:items.map(function(i){return Object.assign({},i,{img:null});}),
+    discounts:discounts,
+    batches:batches,
+    nxItem:nxItem,
+    nxCat:nxCat,
+    logo:logo?logo.src:null,
+    images:{}
+  };
+  items.forEach(function(i){if(i.img)payload.images[i.id]=i.img;});
+  return payload;
+}
+
+function saveData(){
+  // داده رو در DOM script tag ذخیره کن
+  var ds=document.getElementById('ks-data');
+  if(ds){
+    var payload=_getPayload();
+    ds.textContent=JSON.stringify(payload);
+  }
+  // tab ذخیره رو highlight کن
+  var btn=document.getElementById('tab-btn-sync');
+  if(btn)btn.classList.add('has-changes');
+  // وضعیت رو نشون بده
+  var st=document.getElementById('save-status');
+  if(st){
+    st.style.cssText='display:block;background:#3d2a00;color:var(--gold);padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:10px;';
+    st.innerHTML='⚠ تغییرات ذخیره‌نشده دارید — دکمه زیر را بزنید';
+  }
+}
+
+function loadData(){
+  cats=JSON.parse(JSON.stringify(DEF_CATS));
+  items=JSON.parse(JSON.stringify(DEF_ITEMS));
+  discounts=[];batches=[];
+  // از script tag بخون
+  var ds=document.getElementById('ks-data');
+  if(ds){
+    try{
+      var raw=ds.textContent.trim();
+      if(raw&&raw!=='null'){
+        var d=JSON.parse(raw);
+        if(d&&d.cats){
+          cats=d.cats;
+          if(d.items){
+            items=d.items;
+            if(d.images)items.forEach(function(i){if(d.images[i.id])i.img=d.images[i.id];});
+          }
+          if(d.discounts)discounts=d.discounts;
+          if(d.batches)batches=d.batches;
+          if(d.nxItem)nxItem=d.nxItem;
+          if(d.nxCat)nxCat=d.nxCat;
+          if(d.logo){
+            var lw=document.getElementById('logo-wrap');
+            if(lw)lw.innerHTML='<img src="'+d.logo+'" alt="logo"/>';
+          }
+        }
+      }
+    }catch(e){console.warn('loadData error:',e);}
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────
+function renderCats(){
+  document.getElementById('cats').innerHTML=cats.map(c=>
+    '<button class="cat-btn'+(c.id===selCat?' active':'')+'" onclick="selCatFn('+c.id+')">'+c.name+'</button>'
+  ).join('');
+}
+function selCatFn(id){selCat=id;renderCats();renderItems();}
+
+function renderItems(){
+  const cat=cats.find(c=>c.id===selCat);
+  document.getElementById('sec-title').textContent=cat?cat.name:'';
+  const fil=items.filter(i=>i.cid===selCat);
+  const el=document.getElementById('items-grid');
+  if(!fil.length){el.innerHTML='<div style="color:var(--txt-m);padding:28px;text-align:center;">No items yet</div>';return;}
+  el.innerHTML=fil.map(it=>{
+    const qty=cart[it.id]||0;
+    const th=it.img?'<img src="'+it.img+'" alt="'+it.name+'"/>':`<span>${it.emoji||'🍽'}</span>`;
+    return'<div class="item-card'+(qty?' in-cart':'')+'" id="icard-'+it.id+'">'
+      +'<div class="item-badge" id="ibadge-'+it.id+'">'+qty+'</div>'
+      +'<div class="item-thumb">'+th+'</div>'
+      +'<div class="item-body">'
+      +'<div class="item-name">'+it.name+'</div>'
+      +(it.desc?'<div class="item-desc">'+it.desc+'</div>':'')
+      +'<div class="item-footer">'
+      +'<span class="item-price">'+it.price+' QR</span>'
+      +'<button class="add-btn" onclick="addToCart('+it.id+',event)">+</button>'
+      +'</div></div></div>';
+  }).join('');
+}
+
+function updateItemCard(id){
+  const qty=cart[id]||0;
+  const card=document.getElementById('icard-'+id);
+  const badge=document.getElementById('ibadge-'+id);
+  if(!card)return;
+  card.classList.toggle('in-cart',qty>0);
+  if(badge){badge.textContent=qty;}
+}
+
+// ── Cart ──────────────────────────────────────────────────────────
+function addToCart(id,e){
+  if(e)e.stopPropagation();
+  cart[id]=(cart[id]||0)+1;
+  updateItemCard(id);
+  updateBar();
+}
+function getSubtotal(){return Object.entries(cart).reduce((s,[id,q])=>{const it=items.find(i=>i.id==id);return s+(it?it.price*q:0);},0);}
+function getTotal(){
+  const sub=getSubtotal();
+  if(!activeDiscount)return sub;
+  return activeDiscount.type==='percent'?Math.max(0,sub-Math.round(sub*activeDiscount.value/100)):Math.max(0,sub-activeDiscount.value);
+}
+function updateBar(){
+  const tot=Object.values(cart).reduce((s,q)=>s+q,0);
+  document.getElementById('cart-bdg').textContent=tot;
+  document.getElementById('cart-sum').innerHTML=tot?tot+' item'+(tot>1?'s':'')+' · <span>'+getTotal()+' QR</span>':'Cart is empty';
+}
+function openCart(){renderCart();document.getElementById('cart-modal').classList.remove('hidden');}
+function closeCart(){document.getElementById('cart-modal').classList.add('hidden');stopScan();document.getElementById('qrpnl').style.display='none';}
+function outsideCart(e){if(e.target===document.getElementById('cart-modal'))closeCart();}
+function toggleQr(){const p=document.getElementById('qrpnl');p.style.display=p.style.display==='none'||!p.style.display?'block':'none';}
+function renderCart(){
+  const body=document.getElementById('cart-body');
+  const entries=Object.entries(cart).filter(([,q])=>q>0);
+  if(!entries.length){
+    body.innerHTML='<div class="empty-cart"><i class="ti ti-shopping-cart" style="font-size:36px;opacity:.3;"></i><br>Cart is empty</div>';
+    document.getElementById('cart-total-wrap').textContent='0 QR';
+    updateDiscRow();return;
+  }
+  body.innerHTML=entries.map(([id,qty])=>{
+    const it=items.find(i=>i.id==id);if(!it)return'';
+    const th=it.img?'<img src="'+it.img+'" style="width:100%;height:100%;object-fit:cover;border-radius:6px;">':`<span style="font-size:18px;">${it.emoji||'🍽'}</span>`;
+    return'<div class="crow">'
+      +'<div style="width:36px;height:36px;border-radius:6px;background:var(--bg-card);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">'+th+'</div>'
+      +'<div class="cname">'+it.name+'</div>'
+      +'<div class="qc"><button class="qbtn" onclick="chgQty('+id+',-1)">−</button><span class="qnum">'+qty+'</span><button class="qbtn" onclick="chgQty('+id+',1)">+</button></div>'
+      +'<div class="cprice">'+(it.price*qty)+' QR</div>'
+      +'<button class="delbtn" onclick="delItem('+id+')"><i class="ti ti-trash"></i></button>'
+      +'</div>';
+  }).join('');
+  const sub=getSubtotal(),tot=getTotal(),tw=document.getElementById('cart-total-wrap');
+  if(activeDiscount&&tot<sub){
+    tw.innerHTML='<span style="text-decoration:line-through;color:var(--txt-m);font-size:14px;font-weight:400;">'+sub+' QR</span> <span style="color:var(--gold)">'+tot+' QR</span>';
+  }else{tw.textContent=tot+' QR';}
+  updateDiscRow();
+}
+function updateDiscRow(){
+  const el=document.getElementById('disc-row');
+  if(activeDiscount){
+    el.style.display='flex';
+    document.getElementById('disc-label').textContent='✓ '+(activeDiscount.code||'QR')+' — '+(activeDiscount.type==='percent'?activeDiscount.value+'% off':activeDiscount.value+' QR off');
+  }else{el.style.display='none';}
+}
+function removeDiscount(){activeDiscount=null;updateDiscRow();renderCart();updateBar();}
+function chgQty(id,d){
+  cart[id]=Math.max(0,(cart[id]||0)+d);
+  if(!cart[id])delete cart[id];
+  updateItemCard(id);updateBar();renderCart();
+}
+function delItem(id){delete cart[id];updateItemCard(id);updateBar();renderCart();}
+
+// ── Discount ──────────────────────────────────────────────────────
+function showMsg(txt,ok){
+  const m=document.getElementById('qrmsg');
+  m.textContent=txt;m.className='qrmsg '+(ok?'ok':'err');m.style.display='block';
+  if(ok)setTimeout(()=>{m.style.display='none';},3000);
+}
+function applyCode(){
+  // Remove ALL whitespace and zero-width chars aggressively
+  const raw=document.getElementById('oc-input').value
+    .replace(/[\s\u200B-\u200D\uFEFF\u00A0\r\n\t]/g,'').trim();
+  if(!raw){showMsg('Please enter a code.',false);return;}
+
+  // 1) Search saved discounts (case insensitive, whitespace stripped)
+  let dc=discounts.find(d=>d.code.replace(/\s/g,'').toUpperCase()===raw.toUpperCase());
+
+  // 2) Batch QR self-decode: SERIAL|VALUE|PCT or SERIAL|VALUE|FIX
+  // Key insight: the QR encodes all info needed, no lookup required
+  if(!dc&&raw.includes('|')){
+    const parts=raw.split('|');
+    if(parts.length>=3){
+      const val=parseFloat(parts[1]);
+      const t=parts[2].replace(/\s/g,'').toUpperCase();
+      const typ=t==='PCT'||t==='PERCENT'?'percent':t==='FIX'||t==='FIXED'?'fixed':null;
+      if(!isNaN(val)&&val>0&&typ){
+        // Self-decode — always works regardless of registration
+        dc={code:raw,type:typ,value:val,desc:'QR batch'};
+        if(!discounts.find(d=>d.code===raw)){discounts.push(dc);saveData();}
+      }
+    }
+  }
+
+  if(!dc){showMsg('Invalid code.',false);return;}
+  activeDiscount=dc;
+  showMsg('✓ '+(dc.type==='percent'?dc.value+'% off':dc.value+' QR off')+' applied!',true);
+  document.getElementById('oc-input').value='';
+  renderCart();updateBar();
+}
+
+// ── QR Scanner ────────────────────────────────────────────────────
+function setScanStatus(msg){const el=document.getElementById('scan-status');el.textContent=msg;el.style.display=msg?'block':'none';}
+
+// decode یک canvas با BarcodeDetector یا jsQR
+function tryDecodeCanvas(canvas){
+  return new Promise(resolve=>{
+    if('BarcodeDetector' in window){
+      new BarcodeDetector({formats:['qr_code']}).detect(canvas)
+        .then(r=>resolve(r.length?r[0].rawValue:null))
+        .catch(()=>resolve(null));
+      return;
+    }
+    if(typeof jsQR!=='undefined'){
+      try{
+        const d=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+        const r=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});
+        resolve(r?r.data:null);
+      }catch(e){resolve(null);}
+      return;
+    }
+    resolve(null);
+  });
+}
+
+// امتحان با چند سایز مختلف از یه عکس
+async function tryAllSizes(img){
+  const sizes=[600,1024,1600,2400,img.naturalWidth];
+  for(const maxDim of sizes){
+    let w=img.naturalWidth,h=img.naturalHeight;
+    if(w>maxDim||h>maxDim){const sc=maxDim/Math.max(w,h);w=Math.round(w*sc);h=Math.round(h*sc);}
+    else if(maxDim!==img.naturalWidth){continue;} // این سایز بزرگتر از عکسه، skip
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    const r=await tryDecodeCanvas(c);
+    if(r)return r;
+  }
+  return null;
+}
+
+function ensureJsQR(cb){
+  if(window._jsQRReady){cb();return;}
+  if('BarcodeDetector' in window){window._jsQRReady=true;cb();return;}
+  if(typeof jsQR!=='undefined'){window._jsQRReady=true;cb();return;}
+  // لود jsQR از CDN
+  function tryLoad(urls,i){
+    if(i>=urls.length){window._jsQRReady=true;cb();return;}
+    const s=document.createElement('script');
+    s.src=urls[i];
+    s.onload=()=>{window._jsQRReady=true;cb();};
+    s.onerror=()=>tryLoad(urls,i+1);
+    document.head.appendChild(s);
+  }
+  tryLoad([
+    'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js',
+    'https://unpkg.com/jsqr@1.4.0/dist/jsQR.js',
+    'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'
+  ],0);
+}
+
+async function decodeImageFile(file){
+  return new Promise(resolve=>{
+    const img=new Image();
+    // CSS image-orientation: from-image رو اعمال کن تا EXIF درست باشه
+    img.style.imageOrientation='from-image';
+    const url=URL.createObjectURL(file);
+    img.onload=async()=>{
+      URL.revokeObjectURL(url);
+      // اول مستقیم با BarcodeDetector از ImageBitmap امتحان کن (بهترین روش موبایل)
+      if('BarcodeDetector' in window && 'createImageBitmap' in window){
+        try{
+          const bmp=await createImageBitmap(file);
+          const r=await new BarcodeDetector({formats:['qr_code']}).detect(bmp);
+          bmp.close();
+          if(r.length){resolve(r[0].rawValue);return;}
+        }catch(e){}
+      }
+      // fallback: canvas با سایزهای مختلف
+      const result=await tryAllSizes(img);
+      resolve(result);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);resolve(null);};
+    img.src=url;
+  });
+}
+
+function startCameraScan(){
+  setScanStatus('Requesting camera...');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    setScanStatus('');document.getElementById('qr-camera-input').click();return;
+  }
+  ensureJsQR(()=>{
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}})
+      .then(stream=>{
+        scanStream=stream;
+        const v=document.getElementById('qr-video');v.srcObject=stream;v.play();
+        document.getElementById('qr-viewfinder').style.display='block';
+        setScanStatus('Point camera at QR code...');
+        liveLoop(v);
+      })
+      .catch(()=>{setScanStatus('');document.getElementById('qr-camera-input').click();});
+  });
+}
+function liveLoop(v){
+  const cvs=document.getElementById('qr-canvas');
+  const ctx=cvs.getContext('2d');
+  let decoding=false;
+  function tick(){
+    if(!scanStream)return;
+    if(v.readyState===v.HAVE_ENOUGH_DATA&&!decoding){
+      decoding=true;
+      cvs.width=v.videoWidth;cvs.height=v.videoHeight;
+      ctx.drawImage(v,0,0);
+      // BarcodeDetector روی موبایل میتونه مستقیم از video element بخونه
+      let p;
+      if('BarcodeDetector' in window){
+        p=new BarcodeDetector({formats:['qr_code']}).detect(v)
+          .then(r=>r.length?r[0].rawValue:null)
+          .catch(()=>tryDecodeCanvas(cvs));
+      } else {
+        p=tryDecodeCanvas(cvs);
+      }
+      p.then(r=>{decoding=false;if(r)foundCode(r);});
+    }
+    scanAnim=requestAnimationFrame(tick);
+  }
+  scanAnim=requestAnimationFrame(tick);
+}
+function pickFromGallery(){document.getElementById('qr-gallery-input').click();}
+function handleQRFile(e){
+  const file=e.target.files[0];if(!file)return;
+  setScanStatus('Processing image...');
+  ensureJsQR(async()=>{
+    const result=await decodeImageFile(file);
+    e.target.value='';
+    if(result){foundCode(result);}
+    else{
+      // decode موفق نشد - به کاربر بگو دستی وارد کنه
+      setScanStatus('');
+      showMsg('QR خوانده نشد. کد روی QR رو دستی وارد کن.', false);
+      // اگه jsQR لود نشده و BarcodeDetector هم نیست، توضیح بیشتر بده
+      if(!('BarcodeDetector' in window) && typeof jsQR==='undefined'){
+        showMsg('مرورگر شما از اسکن QR پشتیبانی نمیکند. کد را دستی وارد کنید.', false);
+      }
+    }
+  });
+}
+function foundCode(data){
+  stopScan();setScanStatus('');
+  document.getElementById('oc-input').value=data;
+  applyCode();
+}
+function stopScan(){
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+  if(scanAnim){cancelAnimationFrame(scanAnim);scanAnim=null;}
+  document.getElementById('qr-viewfinder').style.display='none';
+  const v=document.getElementById('qr-video');if(v)v.srcObject=null;
+}
+
+// ── Print ─────────────────────────────────────────────────────────
+function printReceipt(){
+  const entries=Object.entries(cart).filter(([,q])=>q>0);
+  if(!entries.length){alert('Cart is empty!');return;}
+  const sub=getSubtotal(),tot=getTotal();
+  const rows=entries.map(([id,qty])=>{const it=items.find(i=>i.id==id);return it?'<tr><td>'+it.name+' x'+qty+'</td><td>'+it.price*qty+' QR</td></tr>':''}).join('');
+  const discRow=activeDiscount?'<tr><td>Discount</td><td style="color:green;">-'+(sub-tot)+' QR</td></tr>':'';
+  const win=window.open('','_blank');
+  win.document.write('<!DOCTYPE html><html><head><title>Receipt</title><meta charset="UTF-8"/>'
+    +'<style>body{font-family:sans-serif;padding:20px;max-width:300px;margin:0 auto;}'
+    +'h2{text-align:center;color:#02535d;}p{text-align:center;font-size:12px;color:#888;}'
+    +'table{width:100%;border-collapse:collapse;margin:10px 0;}td{padding:4px 2px;font-size:13px;}td:last-child{text-align:right;}'
+    +'hr{border:none;border-top:1px solid #ddd;}.tot{font-size:16px;font-weight:700;color:#02535d;}'
+    +'.ft{text-align:center;color:#888;font-size:11px;margin-top:16px;}'
+    +'@media print{@page{margin:5mm;}}</style></head><body>'
+    +'<h2>Kabab Sara Restaurant</h2><p>Authentic Iranian Cuisine</p><hr/>'
+    +'<table>'+rows+'<tr><td colspan="2"><hr/></td></tr>'+discRow+'<tr class="tot"><td>Total</td><td>'+tot+' QR</td></tr></table>'
+    +'<div class="ft">Thank you!<br/>Kabab Sara Restaurant</div>'
+    +'<scr'+'ipt>window.onload=()=>setTimeout(()=>window.print(),300);</scr'+'ipt></body></html>');
+  win.document.close();
+}
+
+// ── Logo & images ─────────────────────────────────────────────────
+function changeLogo(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();r.onload=ev=>{document.getElementById('logo-wrap').innerHTML='<img src="'+ev.target.result+'" alt="logo"/>';saveData();};r.readAsDataURL(file);
+}
+function previewItemImg(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();r.onload=ev=>{
+    pendingImg=ev.target.result;
+    const a=document.getElementById('img-upload-area');a.classList.add('has-img');
+    let ex=a.querySelector('img.prev');if(!ex){ex=document.createElement('img');ex.className='prev';a.prepend(ex);}ex.src=pendingImg;
+  };r.readAsDataURL(file);
+}
+
+// ── Admin ─────────────────────────────────────────────────────────
+function openAdmin(){
+  document.getElementById('adm-modal').classList.remove('hidden');
+  document.getElementById('passscr').style.display='flex';
+  document.getElementById('adm-cnt').classList.add('hidden');
+  document.getElementById('pass-in').value='';
+  document.getElementById('perr').classList.add('hidden');
+}
+function closeAdmin(){document.getElementById('adm-modal').classList.add('hidden');}
+function outsideAdmin(e){if(e.target===document.getElementById('adm-modal'))closeAdmin();}
+function checkPass(){
+  if(document.getElementById('pass-in').value===PASS){
+    document.getElementById('passscr').style.display='none';
+    const cnt=document.getElementById('adm-cnt');cnt.classList.remove('hidden');cnt.style.display='flex';
+    renderAdmItems();renderAdmCats();renderCatSel();renderAdmCodes();renderBatchesList();
+  }else{document.getElementById('perr').classList.remove('hidden');}
+}
+function switchTab(t){
+  const tabs=['items','cats','codes','qrgen','sync'];
+  document.querySelectorAll('.atab').forEach((b,i)=>b.classList.toggle('active',tabs[i]===t));
+  document.querySelectorAll('.asec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+}
+function renderCatSel(sel){
+  const opts=cats.map(c=>'<option value="'+c.id+'"'+(c.id==sel?' selected':'')+'>'+c.name+'</option>').join('');
+  document.getElementById('ni-cat').innerHTML=opts;
+  const ec=document.getElementById('edit-cat');if(ec)ec.innerHTML=opts;
+}
+
+// ── Items CRUD ────────────────────────────────────────────────────
+function renderAdmItems(){
+  document.getElementById('adm-items').innerHTML=items.map(it=>{
+    const cat=cats.find(c=>c.id===it.cid);
+    const th=it.img?'<img src="'+it.img+'" style="width:100%;height:100%;object-fit:cover;">':`<span>${it.emoji||'🍽'}</span>`;
+    return'<div class="mrow">'
+      +'<div class="mrow-thumb">'+th+'</div>'
+      +'<div class="mrow-info"><div class="mrow-name">'+it.name+'</div><div class="mrow-sub">'+(cat?cat.name:'')+' · '+it.price+' QR</div></div>'
+      +'<div class="mrow-btns">'
+      +'<button class="editrow" onclick="openEditItem('+it.id+')">Edit</button>'
+      +'<button class="delrow" onclick="delIt('+it.id+')">Del</button>'
+      +'</div></div>';
+  }).join('');
+}
+function addItem(){
+  const name=document.getElementById('ni-name').value.trim();
+  const cid=parseInt(document.getElementById('ni-cat').value);
+  const price=parseFloat(document.getElementById('ni-price').value);
+  const desc=document.getElementById('ni-desc').value.trim();
+  const emoji=document.getElementById('ni-emoji').value.trim()||'🍽';
+  if(!name||!cid||isNaN(price)){alert('Fill in name, price and category.');return;}
+  items.push({id:nxItem++,cid,name,price,desc,emoji,img:pendingImg});
+  pendingImg=null;
+  const area=document.getElementById('img-upload-area');area.classList.remove('has-img');
+  const pr=area.querySelector('img.prev');if(pr)pr.remove();
+  document.getElementById('item-img-input').value='';
+  saveData();renderAdmItems();renderItems();
+  ['ni-name','ni-price','ni-desc','ni-emoji'].forEach(id=>document.getElementById(id).value='');
+}
+function delIt(id){if(!confirm('Delete item?'))return;items=items.filter(i=>i.id!==id);delete cart[id];saveData();updateBar();renderAdmItems();renderItems();}
+
+// ── Edit Item ─────────────────────────────────────────────────────
+function openEditItem(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  _editItemId=id;_editItemImg=it.img;
+  document.getElementById('edit-name').value=it.name;
+  document.getElementById('edit-price').value=it.price;
+  document.getElementById('edit-desc').value=it.desc||'';
+  document.getElementById('edit-emoji').value=it.emoji||'';
+  renderCatSel(it.cid);
+  const area=document.getElementById('edit-img-area');
+  area.classList.toggle('has-img',!!it.img);
+  let prev=area.querySelector('img.prev');
+  if(it.img){if(!prev){prev=document.createElement('img');prev.className='prev';area.prepend(prev);}prev.src=it.img;}
+  else if(prev)prev.remove();
+  document.getElementById('edit-item-modal').classList.remove('hidden');
+}
+function editPreviewImg(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();r.onload=ev=>{
+    _editItemImg=ev.target.result;
+    const area=document.getElementById('edit-img-area');area.classList.add('has-img');
+    let prev=area.querySelector('img.prev');if(!prev){prev=document.createElement('img');prev.className='prev';area.prepend(prev);}prev.src=_editItemImg;
+  };r.readAsDataURL(file);
+}
+function saveItemEdit(){
+  const it=items.find(i=>i.id===_editItemId);if(!it)return;
+  const name=document.getElementById('edit-name').value.trim();
+  const price=parseFloat(document.getElementById('edit-price').value);
+  const cid=parseInt(document.getElementById('edit-cat').value);
+  if(!name||isNaN(price)){alert('Name and price required.');return;}
+  it.name=name;it.price=price;it.cid=cid;
+  it.desc=document.getElementById('edit-desc').value.trim();
+  it.emoji=document.getElementById('edit-emoji').value.trim()||'🍽';
+  if(_editItemImg!==undefined)it.img=_editItemImg;
+  // save image separately
+  if(it.img)try{localStorage.setItem('ks_img_'+it.id,it.img);}catch(e){}
+  saveData();renderAdmItems();renderItems();
+  closeEditItem();
+}
+function closeEditItem(){
+  document.getElementById('edit-item-modal').classList.add('hidden');
+  _editItemId=null;_editItemImg=null;
+}
+
+// ── Categories CRUD ───────────────────────────────────────────────
+function renderAdmCats(){
+  document.getElementById('adm-cats').innerHTML=cats.map(cat=>
+    '<div class="mrow">'
+    +'<div class="mrow-info"><div class="mrow-name">'+cat.name+'</div><div class="mrow-sub">'+items.filter(i=>i.cid===cat.id).length+' items</div></div>'
+    +'<div class="mrow-btns">'
+    +'<button class="editrow" onclick="openEditCat('+cat.id+')">Edit</button>'
+    +'<button class="delrow" onclick="delCat('+cat.id+')">Del</button>'
+    +'</div></div>'
+  ).join('');
+}
+function addCat(){
+  const name=document.getElementById('nc-name').value.trim();if(!name){alert('Enter name.');return;}
+  cats.push({id:nxCat++,name});document.getElementById('nc-name').value='';
+  saveData();renderCats();renderAdmCats();renderCatSel();
+}
+function delCat(id){
+  if(items.some(i=>i.cid===id)){alert('Remove items from this category first.');return;}
+  if(!confirm('Delete category?'))return;
+  cats=cats.filter(c=>c.id!==id);if(selCat===id)selCat=cats[0]?.id||null;
+  saveData();renderCats();renderItems();renderAdmCats();renderCatSel();
+}
+function openEditCat(id){
+  const cat=cats.find(c=>c.id===id);if(!cat)return;
+  _editCatId=id;
+  document.getElementById('edit-cat-name').value=cat.name;
+  document.getElementById('edit-cat-modal').classList.remove('hidden');
+}
+function saveCatEdit(){
+  const cat=cats.find(c=>c.id===_editCatId);if(!cat)return;
+  const name=document.getElementById('edit-cat-name').value.trim();
+  if(!name){alert('Enter a name.');return;}
+  cat.name=name;saveData();renderCats();renderAdmCats();renderCatSel();
+  document.getElementById('edit-cat-modal').classList.add('hidden');_editCatId=null;
+}
+
+// ── Discount codes ────────────────────────────────────────────────
+function renderAdmCodes(){
+  const el=document.getElementById('adm-codes');
+  const manual=discounts.filter(d=>!d.code.includes('|'));
+  if(!manual.length){el.innerHTML='<div style="color:var(--txt-m);font-size:13px;padding:10px 0;">No codes yet.</div>';return;}
+  el.innerHTML=manual.map(d=>'<div class="mrow">'
+    +'<div class="mrow-info"><div class="mrow-name" style="font-family:monospace;">'+d.code+'</div>'
+    +'<div class="mrow-sub">'+(d.type==='percent'?d.value+'% off':d.value+' QR off')+(d.desc?' · '+d.desc:'')+'</div></div>'
+    +'<div class="mrow-btns"><button class="delrow" onclick="delDiscount(\''+d.code.replace(/'/g,"\\'")+'\')" >Del</button></div>'
+    +'</div>'
+  ).join('');
+}
+function addDiscount(){
+  const code=document.getElementById('dc-code').value.trim().toUpperCase();
+  const type=document.getElementById('dc-type').value;
+  const value=parseFloat(document.getElementById('dc-val').value);
+  const desc=document.getElementById('dc-desc').value.trim();
+  if(!code||isNaN(value)||value<=0){alert('Enter a valid code and value.');return;}
+  if(discounts.find(d=>d.code===code)){alert('Code already exists.');return;}
+  discounts.push({code,type,value,desc});
+  saveData();renderAdmCodes();
+  ['dc-code','dc-val','dc-desc'].forEach(id=>document.getElementById(id).value='');
+}
+function delDiscount(code){if(!confirm('Delete?'))return;discounts=discounts.filter(d=>d.code!==code);saveData();renderAdmCodes();}
+
+// ── QR Batch ──────────────────────────────────────────────────────
+function ensureQRLib(cb){
+  if(typeof QRCode!=='undefined'){cb();return;}
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  s.onload=cb;s.onerror=()=>{
+    const s2=document.createElement('script');s2.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';s2.onload=cb;document.head.appendChild(s2);
+  };document.head.appendChild(s);
+}
+function generateQRBatch(){
+  const type=document.getElementById('qg-type').value;
+  const value=parseFloat(document.getElementById('qg-val').value);
+  const labelText=document.getElementById('qg-label').value.trim();
+  const count=Math.min(500,Math.max(1,parseInt(document.getElementById('qg-count').value)||10));
+  const size=parseInt(document.getElementById('qg-size').value)||180;
+  if(isNaN(value)||value<=0){alert('Enter a valid value.');return;}
+  const discLabel=type==='percent'?value+'% off':value+' QR off';
+  const now=Date.now();
+  const codes=[];
+  for(let i=0;i<count;i++){
+    const serial='KS'+(now+i).toString(36).toUpperCase();
+    const typ=type==='percent'?'PCT':'FIX';
+    const qrText=serial+'|'+value+'|'+typ;
+    codes.push({serial,qrText,value,type,discLabel,labelText,size});
+    if(!discounts.find(d=>d.code===qrText))discounts.push({code:qrText,type,value,desc:labelText||'Batch'});
+  }
+  batches.unshift({id:now,type,value,labelText,size,count,discLabel,createdAt:new Date().toLocaleString(),codes});
+  saveData();renderBatchesList();
+  document.getElementById('qg-val').value='';document.getElementById('qg-label').value='';document.getElementById('qg-count').value='10';
+  showBatch(0);
+}
+function renderBatchesList(){
+  const el=document.getElementById('batches-list');if(!el)return;
+  if(!batches.length){el.innerHTML='<div style="color:var(--txt-m);font-size:13px;padding:8px 0 4px;">No batches yet.</div>';return;}
+  el.innerHTML=batches.map((b,i)=>'<div class="mrow">'
+    +'<div class="mrow-info"><div class="mrow-name">'+b.discLabel+(b.labelText?' · '+b.labelText:'')+'</div>'
+    +'<div class="mrow-sub">'+b.count+' codes · '+b.createdAt+'</div></div>'
+    +'<div class="mrow-btns">'
+    +'<button style="background:var(--pri);color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;" onclick="showBatch('+i+')">View</button>'
+    +'<button class="editrow" onclick="editBatch('+i+')">Edit%</button>'
+    +'<button class="delrow" onclick="deleteBatch('+i+')">Del</button>'
+    +'</div></div>'
+  ).join('');
+}
+function editBatch(idx){
+  const b=batches[idx];
+  const newVal=parseFloat(prompt('Current: '+b.discLabel+'\nNew discount value:',b.value));
+  if(isNaN(newVal)||newVal<=0)return;
+  const newType=confirm('Percentage % (OK) or Fixed QR amount (Cancel)?')?'percent':'fixed';
+  const newLabel=newType==='percent'?newVal+'% off':newVal+' QR off';
+  b.value=newVal;b.type=newType;b.discLabel=newLabel;
+  b.codes.forEach(c=>{
+    c.value=newVal;c.type=newType;c.discLabel=newLabel;
+    const di=discounts.findIndex(d=>d.code===c.qrText);
+    if(di>=0){discounts[di].value=newVal;discounts[di].type=newType;}
+    else discounts.push({code:c.qrText,type:newType,value:newVal,desc:b.labelText||'Batch'});
+  });
+  saveData();renderBatchesList();if(_activeBatchIdx===idx)showBatch(idx);
+}
+function deleteBatch(idx){
+  if(!confirm('Delete batch?'))return;
+  batches[idx].codes.forEach(c=>{discounts=discounts.filter(d=>d.code!==c.qrText);});
+  batches.splice(idx,1);saveData();renderBatchesList();
+  if(_activeBatchIdx===idx){document.getElementById('qrgen-preview').style.display='none';_batchCodes=[];_activeBatchIdx=-1;}
+  else if(_activeBatchIdx>idx)_activeBatchIdx--;
+}
+function showBatch(idx){
+  const b=batches[idx];_activeBatchIdx=idx;_batchCodes=b.codes;
+  document.getElementById('qrgen-info').textContent=b.count+' codes · '+b.discLabel+(b.labelText?' · '+b.labelText:'')+' · '+b.createdAt;
+  document.getElementById('qrgen-preview').style.display='block';
+  const grid=document.getElementById('qrgen-grid');
+  grid.innerHTML='<div style="color:var(--txt-m);font-size:13px;padding:10px;">Rendering '+b.count+' QR codes…</div>';
+  ensureQRLib(()=>{
+    grid.innerHTML='';
+    b.codes.forEach((bc,i)=>{
+      const card=document.createElement('div');
+      card.style.cssText='background:#fff;border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid #ddd;';
+      const qd=document.createElement('div');qd.id='qrc_'+i;card.appendChild(qd);
+      const lbl=document.createElement('div');
+      lbl.style.cssText='font-size:10px;font-weight:700;color:#01262d;font-family:monospace;text-align:center;margin-top:3px;';
+      lbl.textContent=bc.discLabel+(bc.labelText?' · '+bc.labelText:'');card.appendChild(lbl);
+      const sub=document.createElement('div');sub.style.cssText='font-size:9px;color:#888;text-align:center;';sub.textContent='Kabab Sara';card.appendChild(sub);
+      const btns=document.createElement('div');btns.style.cssText='display:flex;gap:5px;margin-top:5px;width:100%;';
+      const dl=document.createElement('button');
+      dl.style.cssText='flex:1;background:#01404a;color:#fff;border:none;border-radius:6px;padding:5px 3px;font-size:10px;cursor:pointer;font-weight:700;';
+      dl.textContent='↓ PNG';dl.onclick=(j=>()=>downloadQR(j))(i);
+      const pr=document.createElement('button');
+      pr.style.cssText='flex:1;background:#c89018;color:#01262d;border:none;border-radius:6px;padding:5px 3px;font-size:10px;cursor:pointer;font-weight:700;';
+      pr.textContent='Print';pr.onclick=(j=>()=>printOneQR(j))(i);
+      btns.appendChild(dl);btns.appendChild(pr);card.appendChild(btns);grid.appendChild(card);
+      try{new QRCode(qd,{text:bc.qrText,width:bc.size,height:bc.size,colorDark:'#01262d',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
+      catch(e){qd.textContent=bc.qrText;}
+    });
+    setTimeout(()=>document.getElementById('qrgen-preview').scrollIntoView({behavior:'smooth',block:'start'}),100);
+  });
+}
+function getQREl(idx){const d=document.getElementById('qrc_'+idx);return d?d.querySelector('canvas')||d.querySelector('img'):null;}
+function downloadQR(idx){
+  const bc=_batchCodes[idx];if(!bc)return;
+  const el=getQREl(idx);if(!el){alert('QR not ready yet.');return;}
+  const c=document.createElement('canvas');c.width=bc.size;c.height=bc.size+50;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  function fin(){
+    ctx.fillStyle='#01262d';ctx.font='bold '+Math.round(bc.size*.07)+'px monospace';ctx.textAlign='center';
+    ctx.fillText(bc.discLabel+(bc.labelText?' · '+bc.labelText:''),c.width/2,bc.size+16);
+    ctx.fillStyle='#888';ctx.font=Math.round(bc.size*.055)+'px sans-serif';
+    ctx.fillText('Kabab Sara Restaurant',c.width/2,bc.size+32);
+    const a=document.createElement('a');a.download='qr_'+(idx+1)+'_'+bc.discLabel.replace(/\s/g,'_')+'.png';
+    a.href=c.toDataURL('image/png');a.click();
+  }
+  if(el.tagName==='CANVAS'){ctx.drawImage(el,0,0,bc.size,bc.size);fin();}
+  else{const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,bc.size,bc.size);fin();};img.src=el.src;}
+}
+function printOneQR(idx){
+  const bc=_batchCodes[idx];if(!bc)return;
+  const el=getQREl(idx);if(!el){alert('Not ready.');return;}
+  const src=el.tagName==='CANVAS'?el.toDataURL():el.src;
+  const win=window.open('','_blank');
+  win.document.write('<!DOCTYPE html><html><head><title>QR</title><meta charset="UTF-8"/>'
+    +'<style>body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#fff;}'
+    +'.c{text-align:center;padding:16px;}img{display:block;margin:0 auto;}'
+    +'.l{font-family:monospace;font-weight:700;color:#01262d;font-size:14px;margin-top:8px;}'
+    +'.s{color:#888;font-size:11px;margin-top:2px;}'
+    +'@media print{@page{margin:4mm;size:auto;}}</style></head><body>'
+    +'<div class="c"><img src="'+src+'" width="'+bc.size+'" height="'+bc.size+'"/>'
+    +'<div class="l">'+bc.discLabel+(bc.labelText?' · '+bc.labelText:'')+'</div>'
+    +'<div class="s">Kabab Sara Restaurant</div></div>'
+    +'<scr'+'ipt>window.onload=()=>setTimeout(()=>window.print(),300);</scr'+'ipt></body></html>');
+  win.document.close();
+}
+function printQRBatch(){
+  if(!_batchCodes.length){alert('No batch loaded.');return;}
+  const sz=(_batchCodes[0]?.size||180)+20;
+  const cards=_batchCodes.map((bc,i)=>{
+    const el=getQREl(i);if(!el)return'';
+    const src=el.tagName==='CANVAS'?el.toDataURL():el.src;
+    return'<div class="c"><img src="'+src+'" width="'+bc.size+'" height="'+bc.size+'"/>'
+      +'<div class="l">'+bc.discLabel+(bc.labelText?' · '+bc.labelText:'')+'</div><div class="s">Kabab Sara</div></div>';
+  }).join('');
+  const win=window.open('','_blank');
+  win.document.write('<!DOCTYPE html><html><head><title>QR Batch</title><meta charset="UTF-8"/>'
+    +'<style>body{margin:0;padding:10px;background:#fff;font-family:sans-serif;}'
+    +'.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax('+sz+'px,1fr));gap:10px;}'
+    +'.c{text-align:center;padding:10px;border:1px solid #eee;border-radius:8px;break-inside:avoid;}'
+    +'img{display:block;margin:0 auto;}.l{font-family:monospace;font-weight:700;color:#01262d;font-size:12px;margin-top:6px;}'
+    +'.s{color:#888;font-size:10px;margin-top:2px;}@media print{@page{margin:8mm;} body{padding:4px;}}'
+    +'</style></head><body><div class="grid">'+cards+'</div>'
+    +'<scr'+'ipt>window.onload=()=>setTimeout(()=>window.print(),500);</scr'+'ipt></body></html>');
+  win.document.close();
+}
+
+// ── Save to file ──────────────────────────────────────────────────
+function saveToFile(){
+  // اول داده رو در script tag ذخیره کن
+  saveData();
+  
+  // حالا outerHTML رو بگیر (که ks-data داخلش آپدیت شده)
+  var src=document.documentElement.outerHTML;
+  
+  var blob=new Blob([src],{type:'text/html;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='kabab_sara_menu.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+
+  // tab highlight رو بردار
+  var btn=document.getElementById('tab-btn-sync');
+  if(btn)btn.classList.remove('has-changes');
+  var st=document.getElementById('save-status');
+  if(st){
+    st.style.cssText='display:block;background:#013d2a;color:#4ecb71;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:10px;';
+    st.innerHTML='✓ فایل دانلود شد — جایگزین فایل قبلی کنید';
+    setTimeout(function(){if(st)st.style.display='none';}, 6000);
+  }
+
+  // toast
+  var old=document.getElementById('ks-toast');if(old)old.remove();
+  var t=document.createElement('div');t.id='ks-toast';
+  t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#013d2a;color:#4ecb71;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:700;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.5);white-space:nowrap;';
+  t.textContent='✓ فایل دانلود شد — جایگزین فایل قبلی کنید';
+  document.body.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},5000);
+
+  var msg=document.getElementById('sync-msg');
+  if(msg){
+    msg.style.cssText='display:block;background:#013d2a;color:#4ecb71;padding:10px;border-radius:7px;font-size:13px;margin-top:8px;';
+    msg.textContent='فایل kabab_sara_menu.html دانلود شد — جایگزین فایل قبلی کنید.';
+    setTimeout(function(){msg.style.display='none';},7000);
+  }
+}
+
+function exportData(){
+  const logo=document.getElementById('logo-wrap').querySelector('img');
+  const payload={cats,items:items.map(i=>({...i,img:null})),discounts,batches,nxItem,nxCat,
+    logo:logo?logo.src:null,exportedAt:new Date().toISOString(),version:3};
+  payload.images={};items.forEach(i=>{if(i.img)payload.images[i.id]=i.img;});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+  a.download='kabab_sara_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const msg=document.getElementById('sync-msg');
+  const r=new FileReader();r.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);if(!d.cats||!d.items)throw new Error('bad');
+      cats=d.cats;items=d.items;
+      if(d.images)items.forEach(i=>{if(d.images[i.id])i.img=d.images[i.id];});
+      discounts=d.discounts||[];batches=d.batches||[];
+      nxItem=d.nxItem||200;nxCat=d.nxCat||100;
+      if(d.logo)document.getElementById('logo-wrap').innerHTML='<img src="'+d.logo+'" alt="logo"/>';
+      saveData();renderCats();renderItems();updateBar();
+      renderAdmItems();renderAdmCats();renderCatSel();renderAdmCodes();renderBatchesList();
+      msg.style.cssText='display:block;background:#013d2a;color:#4ecb71;padding:8px;border-radius:7px;font-size:13px;margin-top:8px;';
+      msg.textContent='Import successful!';
+    }catch(err){
+      msg.style.cssText='display:block;background:#3d0101;color:#e06060;padding:8px;border-radius:7px;font-size:13px;margin-top:8px;';
+      msg.textContent='Error: Invalid file.';
+    }
+    e.target.value='';
+  };r.readAsText(file);
+}
+function resetAll(){
+  if(!confirm('Reset ALL data?'))return;if(!confirm('Are you sure?'))return;
+  document.getElementById('ks-data').textContent='null';
+  location.reload();
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+loadData();
+renderCats();renderItems();updateBar();
+</script>
+
+
+</body></html>
